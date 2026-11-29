@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071b15">
+<link rel="icon" href="data:,">
+<title>FUTBOL • Mobile Arena</title>
+<style>
+:root{color-scheme:dark;--lime:#c8ff43;--white:#f7fff0;--muted:#a9c1b4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b15;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--white);touch-action:none}
+#game{position:relative;width:100%;height:100%;max-width:560px;margin:auto;overflow:hidden;background:#0c3123;isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 25%,transparent 60%,rgba(0,0,0,.35));z-index:1}
+.topbar{position:absolute;z-index:3;top:max(18px,env(safe-area-inset-top));left:18px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.brand{font-size:10px;letter-spacing:2.2px;font-weight:900;color:#eaffd0;text-shadow:0 2px 8px #000}.brand b{color:var(--lime)}.match{display:flex;align-items:center;gap:12px;padding:9px 14px 10px;border:1px solid #ffffff27;border-radius:12px;background:#061b14c9;box-shadow:0 8px 26px #0005;backdrop-filter:blur(8px)}.team{text-align:center;min-width:32px}.team small{display:block;color:#9eb8a9;font-size:8px;letter-spacing:1px;font-weight:800}.team strong{font-size:19px;line-height:20px}.score{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--lime);padding:0 2px}.clock{position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:3;font-size:11px;letter-spacing:1.6px;font-weight:800;color:#efffe7;text-shadow:0 2px 8px #000;white-space:nowrap}.clock span{color:var(--lime)}
+.tip{position:absolute;z-index:3;top:91px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:#071b15a8;border:1px solid #ffffff22;color:#e0efdf;font-size:10px;letter-spacing:.3px;white-space:nowrap;transition:opacity .5s;pointer-events:none}.tip em{font-style:normal;color:var(--lime);font-weight:800}
+.bottom-ui{position:absolute;z-index:4;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;height:150px;pointer-events:none}.joystick{position:absolute;left:25px;bottom:8px;width:112px;height:112px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle,#ffffff14 0 42%,#ffffff0d 44% 69%,#ffffff1c 70% 72%,#ffffff09 74%);border:1px solid #ffffff20;box-shadow:inset 0 2px 18px #0004,0 6px 20px #0003;touch-action:none}.stick{position:absolute;width:49px;height:49px;left:31px;top:31px;border-radius:50%;background:linear-gradient(145deg,#ecffd2,#9cbf69);box-shadow:0 5px 14px #0008,inset 0 1px 3px #fff;transform:translate(0,0)}.actions{position:absolute;right:19px;bottom:0;width:150px;height:145px;pointer-events:none}.action{pointer-events:auto;position:absolute;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 7px 18px #0007,inset 0 1px 0 #ffffff66;touch-action:none}.action:active{transform:scale(.94)}.shoot{width:72px;height:72px;right:4px;bottom:46px;background:linear-gradient(145deg,#e1ff76,#89d522);color:#163415;border:2px solid #f3ffd9;font-size:12px}.pass{width:56px;height:56px;right:82px;bottom:9px;background:linear-gradient(145deg,#44d8bf,#138d86);font-size:10px;border:1px solid #aaffee}.sprint{width:49px;height:49px;right:4px;bottom:0;background:linear-gradient(145deg,#637dff,#3947b9);font-size:9px;border:1px solid #b1b9ff}.action span{display:block;font-size:18px;line-height:18px}.action label{pointer-events:none}
+.hint{position:absolute;z-index:3;bottom:174px;left:50%;transform:translateX(-50%);font-size:9px;color:#d4e5d7a8;letter-spacing:1.4px;white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}.overlay{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#143c2ac9,#06130feF 78%);padding:30px;text-align:center;transition:opacity .35s}.overlay.hidden{opacity:0;pointer-events:none}.card{width:min(100%,360px)}.eyebrow{font-weight:900;font-size:10px;letter-spacing:3px;color:var(--lime)}h1{font-size:clamp(34px,10vw,50px);line-height:.95;letter-spacing:-2px;margin:12px 0 14px;text-transform:uppercase;font-style:italic;text-shadow:0 5px 24px #0008}h1 span{color:var(--lime)}.subtitle{color:#bfd2c4;font-size:13px;line-height:1.5;margin:0 auto 25px;max-width:280px}.play{border:0;border-radius:12px;padding:16px 31px;background:var(--lime);color:#18330e;font-size:13px;font-weight:1000;letter-spacing:1.5px;box-shadow:0 6px 26px #a5e83442;cursor:pointer}.play:active{transform:scale(.97)}.micro{font-size:9px;letter-spacing:1.4px;color:#9db6a4;margin-top:17px}.toast{position:absolute;z-index:5;top:39%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:38px;font-style:italic;font-weight:1000;letter-spacing:-1px;color:var(--lime);text-shadow:0 4px 20px #000;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media (min-width:560px){#game{box-shadow:0 0 80px #000}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="pitch"></canvas><div class="vignette"></div>
+<div class="topbar"><div class="brand">FUTBOL <b>•</b> ARENA</div><div class="match"><div class="team"><small>AZUL</small><strong id="homeScore">0</strong></div><div class="score">:</div><div class="team"><small>ROJO</small><strong id="awayScore">0</strong></div></div></div>
+<div class="clock">AMISTOSO · <span id="clock">00:00</span></div><div class="tip" id="tip">Leve a bola até o gol e toque em <em>CHUTE</em></div>
+<div class="hint">DESLIZE PARA MOVER · <b>CHUTE</b> PARA FINALIZAR</div>
+<div class="bottom-ui"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="action pass" id="pass"><label><span>↗</span>PASSE</label></button><button class="action sprint" id="sprint"><label><span>⚡</span></label></button><button class="action shoot" id="shoot"><label><span>➤</span>CHUTE</label></button></div></div>
+<div class="toast" id="toast">GOOOOL!</div>
+<div class="overlay" id="overlay"><div class="card"><div class="eyebrow">★ &nbsp; JOGO RÁPIDO &nbsp; ★</div><h1>DOMINE<br>O <span>CAMPO</span></h1><p class="subtitle">Uma partida intensa de futebol em 3D. Drible, passe e marque o gol da vitória.</p><button class="play" id="play">COMEÇAR PARTIDA &nbsp; ›</button><div class="micro">CONTROLES TÁTEIS · 2 MINUTOS</div></div></div>
+</div>
+<script>
+(() => {
+const canvas=document.getElementById('pitch'),ctx=canvas.getContext('2d'),el=id=>document.getElementById(id);
+let w=0,h=0,dpr=1,last=0,elapsed=0,running=false,home=0,away=0,toastTimer=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const player={x:0,y:.73,vx:0,vy:0,team:'blue',number:10,keeper:false};
+let mates=[],rivals=[],ball={x:0,y:.7,vx:0,vy:0,owner:'player',flight:0,height:0},joystick={x:0,y:0,active:false},sprintHeld=false;
+function makeTeam(){mates=[{x:-.43,y:.55,number:7},{x:.46,y:.51,number:9},{x:0,y:.16,number:1,keeper:true}];rivals=[{x:-.38,y:.36,number:4},{x:.38,y:.34,number:5},{x:0,y:.1,number:1,keeper:true}];}
+makeTeam();
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+// Perspective field: player sees the far goal above, with the pitch widening toward the touchline.
+function project(x,y){const depth=clamp(y,0,1),scale=.34+depth*.79;return {x:w*.5+x*w*.44*scale,y:h*(.14+depth*.82),s:scale}}
+function pathLine(points,color,width=1){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function poly(points,fill){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function field(){
+ const sky=ctx.createLinearGradient(0,0,0,h*.4);sky.addColorStop(0,'#102b25');sky.addColorStop(1,'#305b3e');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // Stand lights and crowd ribbons
+ for(let row=0;row<5;row++){const yy=h*(.12+row*.025);ctx.fillStyle=row%2?'#193a32':'#22483b';ctx.fillRect(0,yy,w,h*.018);for(let i=0;i<38;i++){const xx=(i+.3*(row%2))*w/38;ctx.fillStyle=['#a2bb79','#d1d1a0','#ec7658','#799ac0'][((i*7+row*3)%4)];ctx.globalAlpha=.35+((i*13+row)%6)*.07;ctx.beginPath();ctx.arc(xx,yy+4,1.3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+ // Outer turf and alternating mowing stripes
+ poly([[-1,0],[1,0],[1,1],[-1,1]],'#1c743e');
+ for(let i=0;i<10;i++){let y0=i/10,y1=(i+1)/10;poly([[-1,y0],[1,y0],[1,y1],[-1,y1]],i%2?'#247d43':'#2b8748')}
+ // sidelines and halfway markings
+ const white='rgba(239,255,225,.78)';pathLine([[-1,0],[-1,1],[1,1],[1,0]],white,1.5);pathLine([[1,0],[-1,0]],white,1.5);pathLine([[-1,.5],[1,.5]],'rgba(239,255,225,.54)',1);
+ function rect(x0,y0,x1,y1){pathLine([[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],white,1.2)}
+ rect(-.64,0,.64,.19);rect(-.32,0,.32,.085);rect(-.64,.81,.64,1);rect(-.32,.915,.32,1);
+ // Center circle ellipse following perspective
+ let c=project(0,.5);ctx.beginPath();ctx.ellipse(c.x,c.y,w*.44*.79*.17,h*.045,0,0,Math.PI*2);ctx.strokeStyle='rgba(239,255,225,.55)';ctx.lineWidth=1;ctx.stroke();
+ // Goals net at the far and near end
+ function goal(y,far){const a=project(-.22,y),b=project(.22,y),height=far?10:17;ctx.strokeStyle='#e7f2dcaa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,a.y-height);ctx.lineTo(b.x,b.y-height);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.lineWidth=1;for(let i=1;i<5;i++){let x=a.x+(b.x-a.x)*i/5;ctx.beginPath();ctx.moveTo(x,a.y);ctx.lineTo(x,a.y-height);ctx.strokeStyle='#ffffff35';ctx.stroke()}ctx.beginPath();ctx.moveTo(a.x,a.y-height*.5);ctx.lineTo(b.x,b.y-height*.5);ctx.strokeStyle='#ffffff35';ctx.stroke()}
+ goal(0,true);goal(1,false);
+ // stadium lighting
+ for(const x of [.06,w-.06]){ctx.fillStyle='#e7ffbd';ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(x,h*.165,2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+}
+function drawPlayer(p,isUser=false,isRival=false){const q=project(p.x,p.y),r=clamp(w*.029*q.s,7,17),shadowY=q.y+r*.62;
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(q.x,shadowY,r*1.12,r*.42,0,0,Math.PI*2);ctx.fill();
+ // legs
+ ctx.strokeStyle='#17211a';ctx.lineWidth=Math.max(2,r*.27);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x-r*.22,q.y+r*.24);ctx.lineTo(q.x-r*.3,q.y+r*.75);ctx.moveTo(q.x+r*.22,q.y+r*.24);ctx.lineTo(q.x+r*.32,q.y+r*.75);ctx.stroke();
+ // shirt and head
+ const grad=ctx.createLinearGradient(q.x-r,q.y-r,q.x+r,q.y+r);grad.addColorStop(0,isRival?'#ff785f':'#4eaaff');grad.addColorStop(1,isRival?'#b8233d':'#164fb8');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(q.x,q.y,r*.75,r*.84,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=isUser?'#e7ff8b':'#ffffff65';ctx.lineWidth=isUser?2.4:1;ctx.stroke();
+ ctx.fillStyle='#e7b994';ctx.beginPath();ctx.arc(q.x,q.y-r*.93,r*.34,0,Math.PI*2);ctx.fill();
+ if(isUser){ctx.fillStyle='#ddff77';ctx.beginPath();ctx.moveTo(q.x,q.y-r*1.65);ctx.lineTo(q.x-5,q.y-r*2.35);ctx.lineTo(q.x+5,q.y-r*2.35);ctx.closePath();ctx.fill()}
+ if(q.s>.52){ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(7,r*.62)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.number),q.x,q.y+r*.04)}
+}
+function drawBall(){const q=project(ball.x,ball.y),r=clamp(w*.012*q.s,3,7),lift=ball.height*24*q.s;ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(q.x,q.y+r*.8,r*1.2,r*.44,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q.x,q.y-lift,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#233';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#17231f';ctx.beginPath();ctx.arc(q.x,q.y-lift,r*.35,0,Math.PI*2);ctx.fill()}
+function render(){ctx.clearRect(0,0,w,h);field();const all=[...mates.map(p=>[p,false,false]),...rivals.map(p=>[p,false,true]),[player,true,false]].sort((a,b)=>a[0].y-b[0].y);all.forEach(a=>drawPlayer(...a));drawBall()}
+function showToast(text){const t=el('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1350)}
+function resetPositions(kickoff='player'){
+ player.x=0;player.y=.73;player.vx=player.vy=0;
+ mates[0]={x:-.43,y:.55,number:7};mates[1]={x:.43,y:.52,number:9};mates[2]={x:0,y:.14,number:1,keeper:true};
+ rivals[0]={x:-.38,y:.36,number:4};rivals[1]={x:.38,y:.34,number:5};rivals[2]={x:0,y:.1,number:1,keeper:true};
+ ball={x:0,y:kickoff==='away'?.36:.72,vx:0,vy:0,owner:kickoff==='away'?'r0':'player',flight:0,height:0};
+}
+function distance(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.5)}
+function possession(){if(ball.owner==='player'){ball.x=player.x;ball.y=player.y-.045;return}
+ if(typeof ball.owner==='number'){let m=mates[ball.owner];ball.x=m.x;ball.y=m.y-.04;return}
+ if(typeof ball.owner==='string'&&ball.owner.startsWith('r')){let r=rivals[Number(ball.owner.slice(1))];ball.x=r.x;ball.y=r.y+.04}}
+function shoot(){if(!running)return;
+ if(ball.owner==='player'||distance(player,ball)<.12){ball.owner=null;let aimX=joystick.x*.5+player.x*.35;let power=player.y<.25?1.12:.9;ball.x=player.x;ball.y=player.y-.04;ball.vx=clamp(aimX,-.48,.48);ball.vy=-power;ball.flight=1.5;ball.height=.7;showToast('CHUTE!')}
+ else {let nearest=mates.map((p,i)=>[p,i]).sort((a,b)=>distance(player,a[0])-distance(player,b[0]))[0];if(distance(player,nearest[0])<.2)ball.owner='player'}
+}
+function pass(){if(!running)return;if(ball.owner!=='player'&&distance(player,ball)>.15)return;
+ const target=mates.map((p,i)=>[p,i]).filter(([p])=>p.y<player.y-.04).sort((a,b)=>distance(player,a[0])-distance(player,b[0]))[0];
+ if(target){const [mate,index]=target;ball.owner=null;ball.x=player.x;ball.y=player.y-.04;ball.vx=(mate.x-player.x)*.75;ball.vy=-(player.y-mate.y)*.9;ball.flight=1.05;ball.height=.25;setTimeout(()=>{if(running&&ball.owner===null&&distance(ball,mate)<.1)ball.owner=index},430);showToast('PASSE!')}
+}
+function score(team){if(team==='blue'){home++;el('homeScore').textContent=home;showToast('GOOOOL!')}else{away++;el('awayScore').textContent=away;showToast('GOL DO ADVERSÁRIO')}
+ resetPositions(team==='blue'?'away':'player')}
+function update(dt){if(!running)return;elapsed+=dt;el('clock').textContent=`${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(Math.floor(elapsed%60)).padStart(2,'0')}`;
+ if(elapsed>=120){running=false;el('overlay').classList.remove('hidden');el('play').textContent='JOGAR NOVAMENTE  ›';el('overlay').querySelector('h1').innerHTML=home>away?'VOCÊ <span>VENCEU!</span>':home===away?'EMPATE <span>FINAL</span>':'FIM DE <span>JOGO</span>';el('overlay').querySelector('.subtitle').textContent=`Placar final: Azul ${home} x ${away} Vermelho. Toque para jogar novamente.`;return}
+ const speed=sprintHeld?1.05:.68,mag=Math.hypot(joystick.x,joystick.y)||1;
+ player.vx+=(joystick.x/mag*speed-player.vx)*Math.min(1,dt*9);player.vy+=(joystick.y/mag*speed-player.vy)*Math.min(1,dt*9);
+ player.x=clamp(player.x+player.vx*dt,-.88,.88);player.y=clamp(player.y+player.vy*dt,.035,.97);
+ // Teammates open lanes and press forward when our side has the ball.
+ const blueHas=ball.owner==='player'||typeof ball.owner==='number';
+ mates.forEach((p,i)=>{if(ball.owner===i)return;const tx=clamp((i===0?-.44:.44)+player.x*.18,-.7,.7),ty=clamp((i===0?.56:.49)-(blueHas?.035:0),.15,.82);p.x+=(tx-p.x)*dt*.42;p.y+=(ty-p.y)*dt*.42;if(ball.owner==='player'&&distance(p,player)<.105){/* hold formation */}});
+ rivals.forEach((p,i)=>{if(ball.owner===`r${i}`){p.y=clamp(p.y+.12*dt,.04,.94);p.x=clamp(p.x+(-p.x)*dt*.22,-.8,.8);if(p.y>.74&&Math.random()<dt*.55){ball.owner=null;ball.x=p.x;ball.y=p.y;ball.vx=-p.x*.22;ball.vy=.95;ball.flight=1.3}return}
+ const activelyChasing=(i===0||i===1);if(activelyChasing){const tx=ball.owner==='player'?player.x:ball.x,ty=ball.owner==='player'?player.y:ball.y;p.x+=(tx-p.x)*dt*.38;p.y+=(ty+.025-p.y)*dt*.33}
+ });
+ if(ball.owner===null){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.985,dt*60);ball.vy*=Math.pow(.992,dt*60);ball.flight-=dt;ball.height=Math.max(0,ball.height-dt*.72);
+  if(ball.x<-.96||ball.x>.96){ball.x=clamp(ball.x,-.96,.96);ball.vx*=-.45}
+  if(ball.y<0&&Math.abs(ball.x)<.22){score('blue');return}if(ball.y>1&&Math.abs(ball.x)<.22){score('red');return}
+  if(ball.flight<=0&&Math.hypot(ball.vx,ball.vy)<.28){ball.vx=ball.vy=0}
+  if(ball.flight<=0){let candidates=[[player,'player'],...mates.map((p,i)=>[p,i]),...rivals.map((p,i)=>[p,`r${i}`])].sort((a,b)=>distance(ball,a[0])-distance(ball,b[0]));if(candidates.length&&distance(ball,candidates[0][0])<.075)ball.owner=candidates[0][1]}
+ } else possession();
+ // Close control and tackles
+ if(ball.owner!=='player'&&distance(player,{x:ball.x,y:ball.y})<.09&&ball.flight<=0)ball.owner='player';
+ if(ball.owner==='player')for(let i=0;i<rivals.length;i++)if(distance(player,rivals[i])<.075&&Math.random()<dt*.8){ball.owner=`r${i}`;showToast('DESARMADO!');break}
+}
+function loop(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// Touch joystick with a fixed circular dead zone.
+const joy=el('joy'),stick=el('stick');function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),limit=r.width*.34,len=Math.hypot(dx,dy),factor=Math.min(1,limit/(len||1));joystick.x=dx*factor/limit;joystick.y=dy*factor/limit;stick.style.transform=`translate(${joystick.x*31}px,${joystick.y*31}px)`}
+joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joystick.active=true;joyMove(e)});joy.addEventListener('pointermove',e=>{if(joystick.active)joyMove(e)});function joyEnd(){joystick.active=false;joystick.x=joystick.y=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+function bindHold(id,set){const b=el(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false))}
+bindHold('sprint',v=>sprintHeld=v);el('shoot').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});el('pass').addEventListener('pointerdown',e=>{e.preventDefault();pass()});
+el('play').addEventListener('click',()=>{home=away=elapsed=0;el('homeScore').textContent='0';el('awayScore').textContent='0';el('clock').textContent='00:00';el('overlay').querySelector('h1').innerHTML='DOMINE<br>O <span>CAMPO</span>';el('overlay').querySelector('.subtitle').textContent='Uma partida intensa de futebol em 3D. Drible, passe e marque o gol da vitória.';el('play').textContent='COMEÇAR PARTIDA  ›';resetPositions();running=true;el('overlay').classList.add('hidden');setTimeout(()=>el('tip').style.opacity='0',6000)});
+// Keyboard support for desktop testing.
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();shoot()}if(e.key.toLowerCase()==='x')pass()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+setInterval(()=>{if(!running||joystick.active)return;joystick.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);joystick.y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);sprintHeld=!!keys.shift},30);
+})();
+</script>
+</body>
+</html>
